@@ -1,4 +1,5 @@
 // @ts-nocheck
+import Clutter from "gi://Clutter";
 import St from "gi://St";
 
 import { PatchConfiguration } from "./patch-configuration";
@@ -21,7 +22,7 @@ export function buildPatchedReloadEventsFunction(
     for (let event of events) {
       const box = new St.BoxLayout({
         style_class: "event-box",
-        vertical: true,
+        orientation: Clutter.Orientation.VERTICAL,
       });
 
       // MODIFICATIONS
