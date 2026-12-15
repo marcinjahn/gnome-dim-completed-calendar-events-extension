@@ -12,7 +12,7 @@
     "lint-dist": "eslint -c .eslintrc.dist.json --fix dist/*.js",
     "start:dev:wayland": "npm run build && dbus-run-session -- gnome-shell --nested --wayland",
     "linkdist": "ln -s \"$PWD/dist\" \"$HOME/.local/share/gnome-shell/extensions/dim-completed-calendar-events@marcinjahn.com\"",
-    "zip": "npm run build && rm -rf './dist/dim-completed-calendar-events@marcinjahn.com.zip' && cd ./dist && zip -qr 'dim-completed-calendar-events@marcinjahn.com.zip' .",
+    "zip": "npm run build && rm -rf './dist/dim-completed-calendar-events@marcinjahn.com.zip' && cd ./dist && zip -qr 'dim-completed-calendar-events@marcinjahn.com.zip' . -x 'schemas/gschemas.compiled'",
     "bump-version": "./scripts/bump-version.sh",
     "log:extension": "journalctl -f -o cat GNOME_SHELL_EXTENSION_UUID=dim-completed-calendar-events@marcinjahn.com",
     "log:prefs": "journalctl -f -o cat /usr/bin/gjs"

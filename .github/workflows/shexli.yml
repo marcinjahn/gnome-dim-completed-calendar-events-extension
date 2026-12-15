@@ -1,0 +1,49 @@
+name: Shexli
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # shexli has no releases that follow upstream, so it is installed from the
+  # extensions-web repository (the code that extensions.gnome.org runs).
+  SHEXLI_REF: 9158aa69b69da506d6ae8189314e802f4176adfb
+
+jobs:
+  shexli:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install glib-compile-schemas and zip
+        run: sudo apt-get update && sudo apt-get install --yes libglib2.0-bin zip
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build extension package
+        run: npm run zip
+
+      - name: Install shexli
+        run: pip install "git+https://gitlab.gnome.org/Infrastructure/extensions-web.git@${SHEXLI_REF}#subdirectory=shexli"
+
+      # shexli exits with 0 even when it reports findings, so the JSON report
+      # decides whether the job passes. The path has to be absolute.
+      - name: Run shexli
+        run: |
+          package="$GITHUB_WORKSPACE/dist/dim-completed-calendar-events@marcinjahn.com.zip"
+          shexli "$package"
+          shexli --format json "$package" | jq --exit-status '.summary.finding_count == 0' > /dev/null
